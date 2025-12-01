@@ -4,18 +4,19 @@ bool connectWiFi() {
     DEBUG_PRINTLN("\n=== CONECTANDO WiFi ===");
 
     WiFi.disconnect(true);  // Garantir desconexão prévia
-    
-    WiFi.mode(WIFI_OFF);  
+
+    WiFi.mode(WIFI_OFF);
     delay(100);
-    
+
     WiFi.mode(WIFI_STA);
 
     DEBUG_PRINTF("SSID: %s\n", WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
 
+    unsigned long startTime = millis();
     while (WiFi.status() != WL_CONNECTED)
     {
-        if (millis() > WIFI_TIMEOUT_MS) {
+        if (millis() - startTime > WIFI_TIMEOUT_MS) {
             DEBUG_PRINTLN("! Falha ao conectar WiFi (timeout)");
             return false;
         }

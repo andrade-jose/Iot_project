@@ -29,8 +29,30 @@ void initSensors() {
 }
 
 void enableSleepInterrupt() {
-    gpio_wakeup_enable((gpio_num_t)HALL_PIN, GPIO_INTR_HIGH_LEVEL);
-    esp_sleep_enable_gpio_wakeup();
+    // ESP32-C3: Usar GPIO wake-up (não tem EXT0/EXT1!)
+    // Apenas GPIOs 0-5 podem ser usados como RTC wake-up sources
+
+    // Ler o estado atual do pino
+    int currentState = digitalRead(HALL_PIN);
+
+    // Configurar para acordar no estado OPOSTO ao atual
+    // Se está LOW (porta fechada), acorda quando for para HIGH (porta abre)
+    // Se está HIGH (porta aberta), acorda quando for para LOW (porta fecha)
+
+    // Criar bitmask para o pino (GPIO 3)
+    uint64_t gpio_mask = 1ULL << HALL_PIN;
+
+    // Configurar nível de wake-up
+    // 0 = LOW level, 1 = HIGH level
+    int wakeupLevel = (currentState == LOW) ? 1 : 0;
+
+    // Habilitar GPIO wake-up com bitmask e modo
+    esp_deep_sleep_enable_gpio_wakeup(gpio_mask, (esp_deepsleep_gpio_wake_up_mode_t)wakeupLevel);
+
+    DEBUG_PRINTF("✓ Wake-up GPIO configurado: Pino=%d, Estado atual=%s, Acordar em=%s\n",
+                 HALL_PIN,
+                 currentState == LOW ? "LOW" : "HIGH",
+                 wakeupLevel == 1 ? "HIGH" : "LOW");
 }
 
 bool checkDoorChange() {
@@ -45,18 +67,22 @@ void readSensors() {
     // Porta
     int hallValue = digitalRead(HALL_PIN);
     sensorData.doorOpen = (hallValue == HIGH);
-    
+
     // Bateria (média de 10 leituras)
     int adcSum = 0;
     for(int i = 0; i < 10; i++) {
         adcSum += analogRead(BAT_ADC_PIN);
         delay(5);
     }
+
+    // Calcular tensão real
+    // ADC ESP32-C3: 0-4095 para 0-3.3V
+    // Se houver divisor de tensão, ajustar aqui
     sensorData.batteryVoltage = (adcSum / 10.0 / 4095.0) * 3.3;
-    
+
     // Boot count
     sensorData.bootCount = bootCount;
-    
+
     // RSSI (só se WiFi estiver conectado)
     sensorData.rssi = WiFi.isConnected() ? WiFi.RSSI() : -999;
 }
@@ -121,7 +147,7 @@ bool shouldPublishAndHandleMQTT() {
 }
 
 void printSensorStatus() {
-    Serial.printf("Porta: %s | Bateria: %.2fV | Boot: %d | Última publicação: %s\n",
+    Serial.printf("Porta: %s | Bateria: %.2fV | Boot: %d | Última: %s\n",
                   sensorData.doorOpen ? "ABERTA" : "FECHADA",
                   sensorData.batteryVoltage,
                   bootCount,

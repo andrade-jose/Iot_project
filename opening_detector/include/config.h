@@ -30,6 +30,18 @@
 // ========== TIMINGS ==========
 #define DEBOUNCE_MS 100
 #define MQTT_TIMEOUT_MS 10000
+#define SLEEP_WAIT_TIMEOUT_MS 30000  // Timeout para aguardar comando de sleep (30s)
+
+// ========== POWER MANAGEMENT ==========
+#define CPU_FREQ_IDLE 40      // CPU em modo idle (MHz) - Reduzido para 40 MHz
+#define CPU_FREQ_ACTIVE 160   // CPU em modo ativo (MHz)
+#define SENSOR_CHECK_MS 200   // Intervalo de verificação do sensor (ms) - Aumentado para economizar
+
+// ========== BATTERY (2x AA 1.5V = 3.0V) ==========
+#define BATTERY_MAX_VOLTAGE 3.0    // Tensão máxima (pilhas novas)
+#define BATTERY_MIN_VOLTAGE 2.0    // Tensão mínima (pilhas descarregadas)
+#define BATTERY_CRITICAL 2.2       // Alerta de bateria crítica
+#define BATTERY_WARNING 2.4        // Aviso de bateria baixa
 
 // ========== DEBUG ==========
 #define DEBUG 1

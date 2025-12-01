@@ -13,6 +13,9 @@ extern String topicData;
 extern String topicLWT;
 extern String topicCmd;
 
+// Flag para controle de sleep
+extern volatile bool sleepCommandReceived;
+
 // Funções
 void initMQTT();
 bool connectMQTT();
@@ -21,7 +24,6 @@ bool isMQTTConnected();
 void mqttLoop();
 
 // Publicações
-bool publishOnline();
 bool publishAnnounce();
 bool publishData();
 
